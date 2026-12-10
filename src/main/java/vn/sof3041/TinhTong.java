@@ -1,10 +1,7 @@
 package vn.sof3041;
 
-public final class TinhTong {
-    private TinhTong() {
-    }
-
-    public static long tongTrongKhoang(int[] mang) {
+public class TinhTong {
+    public long tinhTong(int[] mang) {
         if (mang == null) {
             throw new IllegalArgumentException("Mảng không được null");
         }

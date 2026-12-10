@@ -2,6 +2,12 @@
 
 Dự án Maven dùng Java 17, JUnit 5 và Selenium WebDriver. Mở thư mục dự án hoặc tệp `pom.xml` bằng IntelliJ IDEA.
 
+## Cách trình bày theo video
+
+Ở 12:10, giảng viên viết từng ca bằng @Test riêng, đặt hai biến mongMuon và thucTe rồi gọi assertEquals(mongMuon, thucTe). Ở 15:10 và 57:10, các ca có tiền tố HL_ và KHL_. Bài giải áp dụng cách đặt tên đó, dùng @BeforeEach để khởi tạo đối tượng và assertThrows cho dữ liệu bị từ chối.
+
+Trong IntelliJ, bấm nút ▶ cạnh một hàm @Test để chạy riêng ca đó. Thử HL_bien1 trong TinhTongTest hoặc KHL_bienTren10 trong SinhVienServiceTest.
+
 ## Phần 1 Tính tổng mảng số nguyên
 
 Đề có thể được hiểu theo nhiều cách. Bài giải chọn cộng mọi phần tử có giá trị trong đoạn [1, 1000], kể cả phần tử lặp. Mảng rỗng cho tổng 0, mảng null báo lỗi. Kiểu `long` giữ tổng chính xác cả khi nhiều phần tử hợp lệ cộng lại vượt giới hạn `int`.
@@ -17,7 +23,7 @@ Dự án Maven dùng Java 17, JUnit 5 và Selenium WebDriver. Mở thư mục d�
 
 ## Phần 2 Sửa thông tin sinh viên và validate
 
-`SinhVien` là Java record có đủ sáu thuộc tính. `SinhVienService` lưu sinh viên trong bộ nhớ và dùng mã sinh viên hiện có làm khóa sửa. Tuổi và kỳ học là `int`. Bài giải quy ước giá trị 0 là thiếu dữ liệu và yêu cầu cả hai lớn hơn 0. Điểm 0 hợp lệ. Điểm phải hữu hạn.
+`SinhVien` là lớp Java có sáu thuộc tính, constructor và getter. `SinhVienService` lưu sinh viên trong bộ nhớ và dùng mã sinh viên hiện có làm khóa sửa. Tuổi và kỳ học là `int`. Bài giải quy ước giá trị 0 là thiếu dữ liệu và yêu cầu cả hai lớn hơn 0. Điểm 0 hợp lệ. Điểm phải hữu hạn.
 
 | Kỹ thuật | Dữ liệu | Kỳ vọng |
 | --- | --- | --- |
@@ -28,7 +34,7 @@ Dự án Maven dùng Java 17, JUnit 5 và Selenium WebDriver. Mở thư mục d�
 | Chuỗi bắt buộc | null, chuỗi rỗng, chuỗi toàn khoảng trắng cho mã, tên và chuyên ngành | Từ chối từng trường |
 | Dữ liệu khác | Tuổi 0, kỳ học 0, đối tượng null, mã chưa tồn tại | Từ chối từng trường hợp |
 
-Ca hợp lệ đối chiếu toàn bộ bản ghi đã lưu với dữ liệu mới. Ca lỗi kiểm tra ngoại lệ và đối chiếu lại bản ghi cũ.
+Ca hợp lệ đối chiếu sáu thuộc tính của sinh viên đã lưu với dữ liệu mong muốn. Ca lỗi kiểm tra ngoại lệ và xác nhận service vẫn lưu đối tượng ban đầu.
 
 ### Chạy JUnit trong IntelliJ IDEA
 

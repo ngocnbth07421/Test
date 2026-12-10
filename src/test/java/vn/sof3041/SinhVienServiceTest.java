@@ -1,78 +1,215 @@
 package vn.sof3041;
 
 import java.util.NoSuchElementException;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class SinhVienServiceTest {
+public class SinhVienServiceTest {
     private static final String MA = "SV001";
-    private final SinhVienService service = new SinhVienService();
-    private final SinhVien banDau = new SinhVien(MA, "An", 19, 7, 2, "CNTT");
+
+    private SinhVienService service;
+    private SinhVien banDau;
 
     @BeforeEach
-    void chuanBi() {
+    public void setUp() {
+        service = new SinhVienService();
+        banDau = new SinhVien(MA, "An", 19, 7, 2, "CNTT");
         service.them(banDau);
     }
 
-    @ParameterizedTest
-    @ValueSource(floats = {0, 0.01f, 5, 9.99f, 10})
-    void suaSinhVienVoiDiemHopLe(float diem) {
-        SinhVien banSua = new SinhVien(MA, "Bình", 20, diem, 3, "KTPM");
-        service.sua(banSua);
-        assertEquals(banSua, service.timTheoMa(MA).orElseThrow());
-    }
-
-    @ParameterizedTest
-    @ValueSource(floats = {-5, -0.01f, 10.01f, 15, Float.NaN,
-                          Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY})
-    void tuChoiDiemKhongHopLe(float diem) {
-        tuChoiVaGiuDuLieu(new SinhVien(MA, "Bình", 20, diem, 3, "KTPM"));
-    }
-
-    @ParameterizedTest
-    @MethodSource("thieuTruongBatBuoc")
-    void tuChoiKhiThieuTruongBatBuoc(SinhVien banSua) {
-        tuChoiVaGiuDuLieu(banSua);
-    }
-
-    static Stream<SinhVien> thieuTruongBatBuoc() {
-        return Stream.of(null, "", "  ").flatMap(trong -> Stream.of(
-                new SinhVien(trong, "Bình", 20, 8, 3, "KTPM"),
-                new SinhVien(MA, trong, 20, 8, 3, "KTPM"),
-                new SinhVien(MA, "Bình", 20, 8, 3, trong)));
+    // Biên điểm hợp lệ.
+    @Test
+    public void HL_bien0() {
+        SinhVien mongMuon = new SinhVien(MA, "Bình", 20, 0, 3, "KTPM");
+        service.sua(mongMuon);
+        SinhVien thucTe = service.timTheoMa(MA).orElseThrow();
+        assertSinhVien(mongMuon, thucTe);
     }
 
     @Test
-    void tuChoiTuoiBangKhong() {
-        tuChoiVaGiuDuLieu(new SinhVien(MA, "Bình", 0, 8, 3, "KTPM"));
+    public void HL_bien0_01() {
+        SinhVien mongMuon = new SinhVien(MA, "Bình", 20, 0.01f, 3, "KTPM");
+        service.sua(mongMuon);
+        SinhVien thucTe = service.timTheoMa(MA).orElseThrow();
+        assertSinhVien(mongMuon, thucTe);
     }
 
     @Test
-    void tuChoiKyHocBangKhong() {
-        tuChoiVaGiuDuLieu(new SinhVien(MA, "Bình", 20, 8, 0, "KTPM"));
+    public void HL_bien9_99() {
+        SinhVien mongMuon = new SinhVien(MA, "Bình", 20, 9.99f, 3, "KTPM");
+        service.sua(mongMuon);
+        SinhVien thucTe = service.timTheoMa(MA).orElseThrow();
+        assertSinhVien(mongMuon, thucTe);
     }
 
     @Test
-    void tuChoiSinhVienNull() {
-        tuChoiVaGiuDuLieu(null);
+    public void HL_bien10() {
+        SinhVien mongMuon = new SinhVien(MA, "Bình", 20, 10, 3, "KTPM");
+        service.sua(mongMuon);
+        SinhVien thucTe = service.timTheoMa(MA).orElseThrow();
+        assertSinhVien(mongMuon, thucTe);
+    }
+
+    // Biên điểm không hợp lệ.
+    @Test
+    public void KHL_bienDuoi0() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, -0.01f, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
     }
 
     @Test
-    void tuChoiMaKhongTonTai() {
+    public void KHL_bienTren10() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, 10.01f, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    // Phân vùng tương đương và điểm không hữu hạn.
+    @Test
+    public void HL_tuongDuong5() {
+        SinhVien mongMuon = new SinhVien(MA, "Bình", 20, 5, 3, "KTPM");
+        service.sua(mongMuon);
+        SinhVien thucTe = service.timTheoMa(MA).orElseThrow();
+        assertSinhVien(mongMuon, thucTe);
+    }
+
+    @Test
+    public void KHL_diemAm() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, -5, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_diem15() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, 15, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_diemNaN() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, Float.NaN, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_diemAmVoCuc() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, Float.NEGATIVE_INFINITY, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_diemDuongVoCuc() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, Float.POSITIVE_INFINITY, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    // Validate các trường bắt buộc.
+    @Test
+    public void KHL_maSVNull() {
+        SinhVien banSua = new SinhVien(null, "Bình", 20, 8, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_maSVRong() {
+        SinhVien banSua = new SinhVien("", "Bình", 20, 8, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_maSVKhoangTrang() {
+        SinhVien banSua = new SinhVien("  ", "Bình", 20, 8, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_tenNull() {
+        SinhVien banSua = new SinhVien(MA, null, 20, 8, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_tenRong() {
+        SinhVien banSua = new SinhVien(MA, "", 20, 8, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_tenKhoangTrang() {
+        SinhVien banSua = new SinhVien(MA, "  ", 20, 8, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_chuyenNganhNull() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, 8, 3, null);
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_chuyenNganhRong() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, 8, 3, "");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_chuyenNganhKhoangTrang() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, 8, 3, "  ");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_tuoiBang0() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 0, 8, 3, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_kyHocBang0() {
+        SinhVien banSua = new SinhVien(MA, "Bình", 20, 8, 0, "KTPM");
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_sinhVienNull() {
+        SinhVien banSua = null;
+        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
+    }
+
+    @Test
+    public void KHL_maKhongTonTai() {
         SinhVien banSua = new SinhVien("SV999", "Bình", 20, 8, 3, "KTPM");
         assertThrows(NoSuchElementException.class, () -> service.sua(banSua));
+        assertSame(banDau, service.timTheoMa(MA).orElseThrow());
         assertTrue(service.timTheoMa("SV999").isEmpty());
-        assertEquals(banDau, service.timTheoMa(MA).orElseThrow());
     }
 
-    private void tuChoiVaGiuDuLieu(SinhVien banSua) {
-        assertThrows(IllegalArgumentException.class, () -> service.sua(banSua));
-        assertEquals(banDau, service.timTheoMa(MA).orElseThrow());
+    private void assertSinhVien(SinhVien mongMuon, SinhVien thucTe) {
+        assertEquals(mongMuon.getMaSV(), thucTe.getMaSV());
+        assertEquals(mongMuon.getTen(), thucTe.getTen());
+        assertEquals(mongMuon.getTuoi(), thucTe.getTuoi());
+        assertEquals(mongMuon.getDiemTrungBinh(), thucTe.getDiemTrungBinh());
+        assertEquals(mongMuon.getKyHoc(), thucTe.getKyHoc());
+        assertEquals(mongMuon.getChuyenNganh(), thucTe.getChuyenNganh());
     }
 }

@@ -10,7 +10,7 @@ public final class SinhVienService {
 
     public void them(SinhVien sinhVien) {
         kiemTra(sinhVien);
-        if (danhSach.putIfAbsent(sinhVien.maSV(), sinhVien) != null) {
+        if (danhSach.putIfAbsent(sinhVien.getMaSV(), sinhVien) != null) {
             throw new IllegalArgumentException("Mã sinh viên đã tồn tại");
         }
     }
@@ -21,7 +21,7 @@ public final class SinhVienService {
 
     public void sua(SinhVien sinhVien) {
         kiemTra(sinhVien);
-        if (danhSach.replace(sinhVien.maSV(), sinhVien) == null) {
+        if (danhSach.replace(sinhVien.getMaSV(), sinhVien) == null) {
             throw new NoSuchElementException("Không tìm thấy mã sinh viên");
         }
     }
@@ -30,13 +30,13 @@ public final class SinhVienService {
         if (sinhVien == null) {
             throw new IllegalArgumentException("Thiếu sinh viên");
         }
-        batBuoc("Mã sinh viên", sinhVien.maSV());
-        batBuoc("Tên", sinhVien.ten());
-        batBuoc("Chuyên ngành", sinhVien.chuyenNganh());
-        if (sinhVien.tuoi() <= 0 || sinhVien.kyHoc() <= 0) {
+        batBuoc("Mã sinh viên", sinhVien.getMaSV());
+        batBuoc("Tên", sinhVien.getTen());
+        batBuoc("Chuyên ngành", sinhVien.getChuyenNganh());
+        if (sinhVien.getTuoi() <= 0 || sinhVien.getKyHoc() <= 0) {
             throw new IllegalArgumentException("Tuổi và kỳ học phải lớn hơn 0");
         }
-        float diem = sinhVien.diemTrungBinh();
+        float diem = sinhVien.getDiemTrungBinh();
         if (!Float.isFinite(diem) || diem < 0 || diem > 10) {
             throw new IllegalArgumentException("Điểm phải trong khoảng [0, 10]");
         }
