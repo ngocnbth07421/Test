@@ -1,7 +1,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
     <modelVersion>4.0.0</modelVersion>
     <groupId>vn.sof3041</groupId>
-    <artifactId>kiem-thu-vitimex</artifactId>
+    <artifactId>kiem-thu</artifactId>
     <version>1.0-SNAPSHOT</version>
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
